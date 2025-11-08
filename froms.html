@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pulse Engine6.0 — Dev Threads</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* ========================== RESET & BASE ========================== */
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{height:100%;font-family:"Poppins",sans-serif;background:#0b0b14;color:#fff;overflow:hidden;}
+:root{
+  --accent-1:#6c3eff;
+  --accent-2:#9e76ff;
+  --glass:rgba(255,255,255,0.05);
+  --glass-hover:rgba(255,255,255,0.12);
+  --border:rgba(255,255,255,0.15);
+  --text-light:#c9c6f8;
+}
+
+/* ========================== BACKGROUND EFFECTS ========================== */
+body::before{
+  content:"";position:fixed;inset:0;
+  background:linear-gradient(90deg,rgba(255,255,255,0.02) 1px,transparent 1px),
+             linear-gradient(rgba(255,255,255,0.02) 1px,transparent 1px);
+  background-size:80px 80px; z-index:0;
+}
+body::after{
+  content:"";position:fixed;inset:0;
+  background:radial-gradient(circle at 30% 40%,rgba(108,62,255,0.12),transparent 60%),
+             radial-gradient(circle at 70% 70%,rgba(158,118,255,0.08),transparent 60%);
+  filter:blur(100px); animation:ambient 10s ease-in-out infinite alternate; z-index:1;
+}
+@keyframes ambient{0%{transform:scale(1) translate(0,0);}100%{transform:scale(1.05) translate(-3%,2%);}}
+
+/* ========================== NAV BAR ========================== */
+nav{
+  position:fixed;top:0;left:0;width:100%;height:80px;
+  background:rgba(25,20,45,0.4);backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  display:flex;justify-content:center;align-items:center;gap:24px;z-index:10;
+  box-shadow:0 8px 25px rgba(0,0,0,0.3);
+}
+nav a{
+  font-weight:600;padding:10px 24px;border-radius:12px;
+  color:var(--text-light);text-decoration:none;
+  background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);
+  backdrop-filter:blur(10px);transition:all .3s ease;position:relative;
+}
+nav a:hover{
+  color:#fff;background:rgba(108,62,255,0.25);border-color:rgba(108,62,255,0.6);
+  box-shadow:0 0 20px rgba(108,62,255,0.35),inset 0 0 5px rgba(255,255,255,0.25);
+  transform:translateY(-2px);
+}
+nav a::after{
+  content:"";position:absolute;left:50%;bottom:6px;width:0;height:2px;
+  background:linear-gradient(90deg,var(--accent-1),var(--accent-2));border-radius:5px;
+  transition:width .25s ease,left .25s ease;
+}
+nav a:hover::after{width:60%;left:20%;}
+
+/* ========================== TOPICS BAR ========================== */
+#topics-bar{
+  position:fixed;top:80px;left:0;width:100%;height:50px;
+  display:flex;align-items:center;gap:12px;padding:0 20px;
+  background:rgba(25,20,45,0.4);backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);overflow-x:auto;z-index:10;
+}
+.topic-btn{
+  padding:6px 16px;border-radius:12px;background:var(--glass);
+  color:var(--text-light);border:1px solid var(--border);font-weight:600;cursor:pointer;
+  transition:all .22s ease;
+}
+.topic-btn.active,.topic-btn:hover{background:var(--glass-hover);border-color:rgba(108,62,255,0.6);}
+
+/* ========================== CREATE THREAD BUTTON ========================== */
+#create-thread{
+  margin-left:auto;padding:6px 16px;border-radius:12px;border:none;
+  background:var(--glass);color:#fff;font-weight:600;cursor:pointer;backdrop-filter:blur(10px);
+  transition:.22s;
+}
+#create-thread:hover{background:var(--glass-hover);}
+
+/* ========================== THREAD CARDS ========================== */
+#threads-container{
+  margin:140px auto 40px;width:90%;max-width:1000px;
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;
+  z-index:2;position:relative;
+}
+.thread-card{
+  background:var(--glass);padding:16px;border-radius:12px;cursor:pointer;
+  transition:all .25s ease;box-shadow:0 2px 10px rgba(108,62,255,0.1);
+}
+.thread-card:hover{background:var(--glass-hover);box-shadow:0 10px 30px rgba(108,62,255,0.2);}
+.thread-card h3{font-size:16px;color:#fff;margin-bottom:6px;}
+.thread-meta{font-size:12px;color:var(--text-light);margin-bottom:8px;}
+.thread-stats{font-size:12px;color:var(--text-light);display:flex;gap:12px;margin-bottom:6px;}
+
+/* ========================== COMMENTS ========================== */
+.comment-container{display:none;margin-top:8px;overflow:hidden;transition:max-height .25s ease;}
+.comment{background:rgba(255,255,255,0.03);padding:8px 12px;border-radius:10px;margin-top:6px;}
+.comment-user{font-weight:700;color:var(--accent-1);margin-right:6px;}
+.comment-box{display:flex;gap:8px;margin-top:8px;}
+.comment-box input{flex:1;padding:8px 12px;border-radius:10px;border:none;background:var(--glass);color:#fff;outline:none;}
+.comment-box button{
+  padding:8px 14px;border-radius:10px;border:none;background:var(--glass);
+  color:#fff;cursor:pointer;backdrop-filter:blur(10px);transition:.18s;
+}
+.comment-box button:hover{background:var(--glass-hover);color:#fff;}
+
+/* ========================== FOOTER ========================== */
+.footer{width:90%;max-width:980px;margin:20px auto;font-size:12px;color:var(--text-light);text-align:center;}
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="Untitled-1.html">Home</a>
+  <a href="new.html">Dashboard</a>
+  <a href="froms.html">Threads</a>
+  <a href="store.html">Store</a>
+  <a href="about.html">About</a>
+  <a href="tikcets.html">Support</a>
+  <a href="faq.html">FAQ</a>
+</nav>
+
+<div id="topics-bar"></div>
+<div id="threads-container"></div>
+<div class="footer" id="footer"></div>
+<script>
+// =================== DISABLE RIGHT CLICK ===================
+document.addEventListener('contextmenu', e => e.preventDefault());
+
+// =================== DISABLE F12, CTRL+SHIFT+I/J/C ===================
+document.addEventListener('keydown', function(e) {
+    // F12
+    if(e.key === 'F12') e.preventDefault();
+    // Ctrl+Shift+I, Ctrl+Shift+J, Ctrl+Shift+C
+    if(e.ctrlKey && e.shiftKey && ['I','J','C'].includes(e.key.toUpperCase())) e.preventDefault();
+    // Ctrl+U (View source)
+    if(e.ctrlKey && e.key.toUpperCase() === 'U') e.preventDefault();
+    // Ctrl+Shift+K (Firefox dev console)
+    if(e.ctrlKey && e.shiftKey && e.key.toUpperCase() === 'K') e.preventDefault();
+});
+
+// =================== PREVENT BACK ===================
+history.pushState(null, null, location.href);
+window.onpopstate = function () {
+    history.go(1);
+};
+
+// =================== BLOCK SELECT / COPY ===================
+document.addEventListener('selectstart', e => e.preventDefault());
+document.addEventListener('copy', e => e.preventDefault());
+document.addEventListener('cut', e => e.preventDefault());
+document.addEventListener('dragstart', e => e.preventDefault());
+
+// =================== DETECT DEVTOOLS (optional) ===================
+let devtools = {open:false};
+const threshold = 160;
+setInterval(function() {
+    const widthThreshold = window.outerWidth - window.innerWidth > threshold;
+    const heightThreshold = window.outerHeight - window.innerHeight > threshold;
+    if(widthThreshold || heightThreshold) {
+        devtools.open = true;
+        // Redirect or alert
+        window.location.href = 'about:blank';
+    } else {
+        devtools.open = false;
+    }
+}, 1000);
+</script>
+
+<script>
+// ===== GET USER FROM DASHBOARD =====
+let user = localStorage.getItem("pulseCurrentUser") || "DevUser";
+
+// ===== THREADS & TOPICS =====
+let topics=['Optimization','Code','UI/UX','Gameplay','Other'];
+let currentTopic=topics[0];
+let threads=[
+  {title:'First Stable Preview Release | 2.0.35',author:'DareQPlaysRBX',date:'Oct 3',replies:0,views:612,topic:'Optimization',comments:[]},
+  {title:'Rivals Script – Anticheat bypasser',author:'Pooper21',date:'Sep 30',replies:0,views:580,topic:'Gameplay',comments:[]},
+  {title:'Lua State help',author:'ramboyasalame',date:'Sep 30',replies:1,views:601,topic:'AI',comments:[{user:'ramboyasalame',text:'I got this working by resetting state.'}]},
+  {title:'In-game item marketplaces',author:'GorilaDrochila',date:'Sep 30',replies:1,views:475,topic:'UI/UX',comments:[{user:'GorilaDrochila',text:'Any tips on indexing items?'}]} 
+];
+
+function escapeHtml(str){return String(str).replace(/[&<>"']/g,s=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));}
+
+// ===== RENDER TOPICS =====
+function renderTopics(){
+  const bar=document.getElementById("topics-bar"); bar.innerHTML="";
+  topics.forEach(t=>{
+    const btn=document.createElement("button");
+    btn.textContent=t;
+    btn.className="topic-btn"+(t===currentTopic?" active":"");
+    btn.onclick=()=>{currentTopic=t; renderTopics(); renderThreads();};
+    bar.appendChild(btn);
+  });
+  const createBtn=document.createElement("button"); createBtn.textContent="Create Thread"; createBtn.id="create-thread";
+  createBtn.onclick=()=>{
+    const title=prompt(`Enter thread title for "${currentTopic}":`);
+    if(!title) return;
+    threads.push({title,author:user,date:new Date().toLocaleDateString(),replies:0,views:0,topic:currentTopic,comments:[]});
+    renderThreads();
+  };
+  bar.appendChild(createBtn);
+}
+
+// ===== RENDER THREADS =====
+function renderThreads(){
+  const container=document.getElementById("threads-container"); container.innerHTML="";
+  threads.filter(t=>t.topic===currentTopic).forEach(th=>{
+    const card=document.createElement("div"); card.className="thread-card";
+    const h3=document.createElement("h3"); h3.textContent=th.title;
+    const meta=document.createElement("div"); meta.className="thread-meta"; meta.textContent=`${th.author} - ${th.date}`;
+    const stats=document.createElement("div"); stats.className="thread-stats"; stats.textContent=`Replies: ${th.replies} | Views: ${th.views}`;
+    const comments=document.createElement("div"); comments.className="comment-container";
+    th.comments.forEach(c=>{
+      const div=document.createElement("div"); div.className="comment";
+      div.innerHTML=`<span class="comment-user">${escapeHtml(c.user)}:</span> ${escapeHtml(c.text)}`;
+      comments.appendChild(div);
+    });
+    const box=document.createElement("div"); box.className="comment-box";
+    const input=document.createElement("input"); input.type="text"; input.placeholder="Add a comment...";
+    const btn=document.createElement("button"); btn.textContent="Post";
+    box.appendChild(input); box.appendChild(btn); comments.appendChild(box);
+
+    card.appendChild(h3); card.appendChild(meta); card.appendChild(stats); card.appendChild(comments);
+    container.appendChild(card);
+
+    card.onclick=(ev)=>{
+      if(ev.target.tagName==="INPUT"||ev.target.tagName==="BUTTON") return;
+      if(comments.style.display==="block"){comments.style.display="none"; comments.style.maxHeight=null;}
+      else{comments.style.display="block"; comments.style.maxHeight=comments.scrollHeight+"px"; input.focus();}
+    };
+
+    btn.onclick=(ev)=>{
+      ev.preventDefault(); ev.stopPropagation();
+      const val=input.value.trim(); if(!val) return;
+      th.comments.push({user,text:val}); th.replies+=1;
+      stats.textContent=`Replies: ${th.replies} | Views: ${th.views}`;
+      const div=document.createElement("div"); div.className="comment";
+      div.innerHTML=`<span class="comment-user">${escapeHtml(user)}:</span> ${escapeHtml(val)}`;
+      comments.insertBefore(div, box); input.value="";
+      comments.style.display="block"; comments.style.maxHeight=comments.scrollHeight+"px";
+    };
+  });
+  document.getElementById("footer").textContent=`Users browsing ${currentTopic}: 1 member, 0 guests`;
+}
+
+renderTopics(); renderThreads();
+
+// ==================== LIVE BACKGROUND ==============================
+const canvas=document.createElement("canvas");
+canvas.style.position="fixed";canvas.style.top=0;canvas.style.left=0;canvas.style.zIndex="0";
+canvas.width=innerWidth; canvas.height=innerHeight; document.body.appendChild(canvas);
+const ctx=canvas.getContext("2d");
+let W=canvas.width,H=canvas.height;
+addEventListener("resize",()=>{W=canvas.width=innerWidth;H=canvas.height=innerHeight;});
+
+const DOTS=90,MAXD=150;const dots=[];
+function rand(n){return Math.random()*n;}
+class Dot{constructor(){this.reset();}reset(){this.x=rand(W);this.y=rand(H);this.vx=(Math.random()-.5)*.25;this.vy=(Math.random()-.5)*.25;this.r=1+Math.random()*1.2;}move(){this.x+=this.vx;this.y+=this.vy;if(this.x<0||this.x>W)this.vx*=-1;if(this.y<0||this.y>H)this.vy*=-1;}draw(){ctx.beginPath();ctx.arc(this.x,this.y,this.r,0,Math.PI*2);ctx.fillStyle='rgba(155,130,255,0.6)';ctx.shadowBlur=12;ctx.shadowColor='rgba(108,62,255,0.35)';ctx.fill();ctx.shadowBlur=0;}}
+for(let i=0;i<DOTS;i++)dots.push(new Dot());
+function frame(){ctx.clearRect(0,0,W,H);dots.forEach(d=>{d.move();d.draw();for(let j=dots.indexOf(d)+1;j<dots.length;j++){const dx=d.x-dots[j].x,dy=d.y-dots[j].y,dist=Math.hypot(dx,dy);if(dist<MAXD){ctx.beginPath();ctx.moveTo(d.x,d.y);ctx.lineTo(dots[j].x,dots[j].y);ctx.strokeStyle=`rgba(108,62,255,${(1-dist/MAXD)*0.25})`;ctx.lineWidth=1;ctx.stroke();}}});requestAnimationFrame(frame);}
+frame();
+</script>
+</body>
+</html>

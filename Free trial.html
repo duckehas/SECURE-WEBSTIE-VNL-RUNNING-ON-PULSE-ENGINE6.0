@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pulse Engine6.0 — Free Trial</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* ========================== BASE ========================== */
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{height:100%;font-family:"Poppins",sans-serif;background:#0b0b14;color:#fff;overflow-x:hidden;}
+:root{
+  --accent-1:#6c3eff;
+  --accent-2:#9e76ff;
+  --glass:rgba(255,255,255,0.05);
+  --border:rgba(255,255,255,0.15);
+  --text-light:#c9c6f8;
+}
+
+/* ========================== LIVE BACKGROUND ========================== */
+body::before{
+  content:"";position:fixed;inset:0;
+  background:linear-gradient(90deg,rgba(255,255,255,0.02) 1px,transparent 1px),
+             linear-gradient(rgba(255,255,255,0.02) 1px,transparent 1px);
+  background-size:80px 80px; z-index:0;
+}
+body::after{
+  content:"";position:fixed;inset:0;
+  background:radial-gradient(circle at 30% 40%,rgba(108,62,255,0.12),transparent 60%),
+             radial-gradient(circle at 70% 70%,rgba(158,118,255,0.08),transparent 60%);
+  filter:blur(100px); animation:ambient 12s ease-in-out infinite alternate; z-index:1;
+}
+@keyframes ambient{
+  0%{transform:scale(1) translate(0,0);}
+  100%{transform:scale(1.05) translate(-3%,2%);}
+}
+
+/* ========================== NAV BAR ========================== */
+nav{position:fixed;top:0;left:0;width:100%;height:80px;background:rgba(25,20,45,0.4);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);display:flex;justify-content:center;align-items:center;gap:24px;z-index:10;box-shadow:0 8px 25px rgba(0,0,0,0.3);}
+nav a{position:relative;font-weight:600;padding:10px 24px;border-radius:12px;color:var(--text-light);text-decoration:none;letter-spacing:.4px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);backdrop-filter:blur(10px);transition:all .3s ease;}
+nav a:hover{color:#fff;background:rgba(108,62,255,0.25);border-color:rgba(108,62,255,0.6);transform:translateY(-2px);}
+nav a::after{content:"";position:absolute;left:50%;bottom:6px;width:0;height:2px;background:linear-gradient(90deg,var(--accent-1),var(--accent-2));border-radius:5px;transition:width .25s ease,left .25s ease;}
+nav a:hover::after{width:60%;left:20%;}
+
+/* ========================== CONTAINER ========================== */
+.container{width:90%;max-width:1400px;margin:120px auto 50px auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px;position:relative;z-index:5;}
+
+/* ========================== PANELS ========================== */
+.panel{
+  background:rgba(255,255,255,0.05);
+  border:1px solid rgba(255,255,255,0.15);
+  backdrop-filter:blur(20px);
+  border-radius:16px;
+  padding:16px;
+  box-shadow:0 10px 25px rgba(108,62,255,0.3);
+  transition:all 0.3s ease;
+}
+.panel:hover{box-shadow:0 14px 30px rgba(108,62,255,0.5);}
+.panel img{width:100%;border-radius:12px;margin-bottom:12px;}
+.panel h2{color:var(--text-light);margin-bottom:8px;font-size:18px;}
+.panel p{color:var(--text-light);margin-bottom:8px;font-size:13px;}
+
+/* ========================== GLASSY BUTTONS ========================== */
+.download-btn{
+  display:inline-block;
+  padding:12px 20px;
+  border-radius:16px;
+  border:1px solid rgba(255,255,255,0.15);
+  background:rgba(255,255,255,0.06); /* Glassy effect */
+  color:#fff;
+  font-weight:700;
+  cursor:pointer;
+  backdrop-filter:blur(12px) saturate(180%);
+  transition:all 0.3s ease;
+  box-shadow:0 8px 25px rgba(108,62,255,0.35), inset 0 1px 2px rgba(255,255,255,0.25);
+}
+.download-btn:hover{
+  background:rgba(108,62,255,0.25);
+  border-color:rgba(108,62,255,0.6);
+  transform:translateY(-2px);
+  box-shadow:0 12px 35px rgba(108,62,255,0.5), inset 0 1px 2px rgba(255,255,255,0.3);
+}
+
+/* ========================== TIME LEFT ========================== */
+.time-left{
+  font-size:12px;color:#c9c6f8;margin-bottom:8px;font-weight:600;
+}
+
+/* ========================== EXPIRED PANELS ========================== */
+.expired{
+  opacity:0.5;
+  pointer-events:none;
+}
+.expired h2::after{
+  content:" (Trial Expired)";
+  color:#ff3f3f;
+  font-weight:600;
+  font-size:14px;
+  margin-left:6px;
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="Untitled-1.html">Home</a>
+  <a href="new.html">Dashboard</a>
+  <a href="froms.html">Threads</a>
+  <a href="store.html">Store</a>
+  <a href="about.html">About</a>
+  <a href="tikcets.html">Support</a>
+  <a href="faq.html">FAQ</a>
+</nav>
+<script>
+// =================== DISABLE RIGHT CLICK ===================
+document.addEventListener('contextmenu', e => e.preventDefault());
+
+// =================== DISABLE F12, CTRL+SHIFT+I/J/C ===================
+document.addEventListener('keydown', function(e) {
+    // F12
+    if(e.key === 'F12') e.preventDefault();
+    // Ctrl+Shift+I, Ctrl+Shift+J, Ctrl+Shift+C
+    if(e.ctrlKey && e.shiftKey && ['I','J','C'].includes(e.key.toUpperCase())) e.preventDefault();
+    // Ctrl+U (View source)
+    if(e.ctrlKey && e.key.toUpperCase() === 'U') e.preventDefault();
+    // Ctrl+Shift+K (Firefox dev console)
+    if(e.ctrlKey && e.shiftKey && e.key.toUpperCase() === 'K') e.preventDefault();
+});
+
+// =================== PREVENT BACK ===================
+history.pushState(null, null, location.href);
+window.onpopstate = function () {
+    history.go(1);
+};
+
+// =================== BLOCK SELECT / COPY ===================
+document.addEventListener('selectstart', e => e.preventDefault());
+document.addEventListener('copy', e => e.preventDefault());
+document.addEventListener('cut', e => e.preventDefault());
+document.addEventListener('dragstart', e => e.preventDefault());
+
+// =================== DETECT DEVTOOLS (optional) ===================
+let devtools = {open:false};
+const threshold = 160;
+setInterval(function() {
+    const widthThreshold = window.outerWidth - window.innerWidth > threshold;
+    const heightThreshold = window.outerHeight - window.innerHeight > threshold;
+    if(widthThreshold || heightThreshold) {
+        devtools.open = true;
+        // Redirect or alert
+        window.location.href = 'about:blank';
+    } else {
+        devtools.open = false;
+    }
+}, 1000);
+</script>
+
+<section class="container" id="trial-container">
+  <!-- Panels dynamically added here -->
+</section>
+
+<script>
+// ===== FREE TRIAL CONFIG =====
+const trialKey = 'pulseTrialStart';
+const trialDuration = 7*24*60*60*1000; // 7 days
+let trialStart = localStorage.getItem(trialKey);
+if(!trialStart){
+  trialStart = new Date().getTime();
+  localStorage.setItem(trialKey, trialStart);
+} else trialStart = parseInt(trialStart);
+
+const now = new Date().getTime();
+const expired = now - trialStart >= trialDuration;
+
+// ===== PRODUCTS =====
+const products = [];
+for(let i=1;i<=12;i++){
+  products.push({
+    title:`Free Trial Download click on any of them all go to same place`,
+    desc:`Download your free trial of Exploit .`,
+    img:`https://image2url.com/images/1760142162112-4a7374e4-2144-4672-ae10-8a83ac877328.png`,
+    link:'https://duckehas.github.io/Secure-dowloader/'
+  });
+}
+
+// ===== RENDER PANELS =====
+const container = document.getElementById('trial-container');
+products.forEach((p,index)=>{
+  const panel = document.createElement('div');
+  panel.className = 'panel' + (expired?' expired':'');
+  panel.innerHTML = `
+    <img src="${p.img}" alt="${p.title}">
+    <h2>${p.title}</h2>
+    <p class="time-left" id="time-${index}"></p>
+    <p>${p.desc}</p>
+    <button class="download-btn" onclick="window.open('${p.link}','_blank')">Download</button>
+  `;
+  container.appendChild(panel);
+});
+
+// ===== UPDATE TIME LEFT =====
+function updateTimeLeft(){
+  const now = new Date().getTime();
+  const timeLeft = trialDuration - (now - trialStart);
+  products.forEach((p,index)=>{
+    const el = document.getElementById(`time-${index}`);
+    if(timeLeft>0){
+      const days=Math.floor(timeLeft/(1000*60*60*24));
+      const hours=Math.floor((timeLeft%(1000*60*60*24))/(1000*60*60));
+      const minutes=Math.floor((timeLeft%(1000*60*60))/(1000*60));
+      const seconds=Math.floor((timeLeft%60000)/1000);
+      el.textContent=`Time Left: ${days}d ${hours}h ${minutes}m ${seconds}s`;
+    } else {
+      el.textContent='Trial Expired';
+      container.children[index].classList.add('expired');
+    }
+  });
+}
+setInterval(updateTimeLeft,1000);
+updateTimeLeft();
+</script>
+
+</body>
+</html>

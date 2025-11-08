@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VNL+ — Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* ========================== BASE ========================== */
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{height:100%;font-family:"Poppins",sans-serif;background:#0b0b14;color:#fff;overflow:hidden;}
+:root{
+  --accent-1:#6c3eff;
+  --accent-2:#9e76ff;
+  --glass:rgba(255,255,255,0.05);
+  --border:rgba(255,255,255,0.15);
+  --text-light:#c9c6f8;
+}
+
+
+
+/* ========================== LIVE BACKGROUND ========================== */
+body::before{
+  content:"";position:fixed;inset:0;
+  background:linear-gradient(90deg,rgba(255,255,255,0.02) 1px,transparent 1px),
+             linear-gradient(rgba(255,255,255,0.02) 1px,transparent 1px);
+  background-size:80px 80px; z-index:0;
+}
+body::after{
+  content:"";position:fixed;inset:0;
+  background:radial-gradient(circle at 30% 40%,rgba(108,62,255,0.12),transparent 60%),
+             radial-gradient(circle at 70% 70%,rgba(158,118,255,0.08),transparent 60%);
+  filter:blur(100px); animation:ambient 12s ease-in-out infinite alternate; z-index:1;
+}
+@keyframes ambient{
+  0%{transform:scale(1) translate(0,0);}
+  100%{transform:scale(1.05) translate(-3%,2%);}
+}
+
+/* ========================== NAV BAR ========================== */
+nav{position:fixed;top:0;left:0;width:100%;height:80px;background:rgba(25,20,45,0.4);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);display:flex;justify-content:center;align-items:center;gap:24px;z-index:10;box-shadow:0 8px 25px rgba(0,0,0,0.3);}
+nav a{position:relative;font-weight:600;padding:10px 24px;border-radius:12px;color:var(--text-light);text-decoration:none;letter-spacing:.4px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);backdrop-filter:blur(10px);transition:all .3s ease;}
+nav a:hover{color:#fff;background:rgba(108,62,255,0.25);border-color:rgba(108,62,255,0.6);transform:translateY(-2px);}
+nav a::after{content:"";position:absolute;left:50%;bottom:6px;width:0;height:2px;background:linear-gradient(90deg,var(--accent-1),var(--accent-2));border-radius:5px;transition:width .25s ease,left .25s ease;}
+nav a:hover::after{width:60%;left:20%;}
+
+/* ========================== DASHBOARD GRID ========================== */
+.dashboard{position:absolute;top:100px;left:50%;transform:translateX(-50%);width:90%;max-width:1400px;display:grid;grid-template-columns:1fr 2fr;grid-template-rows:auto auto auto auto auto auto;gap:24px;z-index:5;}
+
+/* Glassy panels */
+.panel{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.15);backdrop-filter:blur(20px);border-radius:16px;padding:20px;box-shadow:0 10px 25px rgba(108,62,255,0.3);position:relative;cursor:grab;transition:all .3s ease;}
+.panel:hover{box-shadow:0 14px 30px rgba(108,62,255,0.5);}
+.panel h2{font-size:20px;margin-bottom:12px;color:var(--text-light);}
+.panel.collapsed .panel-content{display:none;}
+.panel .toggle-btn{position:absolute;top:14px;right:16px;cursor:pointer;font-weight:700;opacity:.6;transition:all .2s ease;}
+.panel .toggle-btn:hover{opacity:1;}
+
+/* ========================== PRODUCTS ========================== */
+.product{display:flex;align-items:center;gap:12px;margin-bottom:12px;cursor:pointer;transition:all .2s ease;padding:6px 0;}
+.product:hover{transform:scale(1.02);}
+.dot{width:14px;height:14px;border-radius:50%;display:inline-block;}
+.dot.green{background:#00ff4f;animation:pulse 1.2s infinite;}
+.dot.red{background:#ff3f3f;}
+@keyframes pulse{0%{transform:scale(1);}50%{transform:scale(1.4);}100%{transform:scale(1);}}
+.product-name{flex:1;font-weight:600;}
+.product-price{font-weight:700;color:#c9c6f8;font-size:13px;}
+
+/* ========================== PERFORMANCE ========================== */
+#performance .chart{width:100%;height:140px;}
+
+/* ========================== CHANGELOG ========================== */
+#changelog-panel{overflow-y:auto;max-height:300px;}
+#changelog-panel ul{list-style:none;padding-left:0;line-height:1.5;color:var(--text-light);}
+
+/* ========================== USER INFO PANEL ========================== */
+#user-panel{display:none;}
+#user-panel p{margin-bottom:6px;color:var(--text-light);}
+
+/* ========================== VEL & SYNC PROGRESS PANELS ========================== */
+#vel-api-panel, #sync-panel .panel-content{margin-top:10px;}
+.progress-bar{background:rgba(255,255,255,0.08);border-radius:12px;height:20px;overflow:hidden;margin-top:10px;}
+.progress-bar-inner{height:100%;transition:all 0.3s ease;border-radius:12px;}
+.progress-label{font-size:13px;color:var(--text-light);margin-top:6px;display:block;}
+
+/* ========================== SIGNUP & LOGIN BUTTONS ========================== */
+.signup-btn, .login-btn {display:inline-block;padding:12px 18px;font-weight:700;border-radius:14px;color:#fff;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.15);backdrop-filter:blur(12px);cursor:pointer;transition:all .3s ease;margin-right:10px;}
+.signup-btn:hover, .login-btn:hover{background:rgba(108,62,255,0.25);border-color:rgba(108,62,255,0.6);transform:translateY(-2px);}
+</style>
+</head>
+<body>
+
+<nav id="navbar">
+  <a href="Untitled-1.html">Home</a>
+  <a href="new.html">Dashboard</a>
+  <a href="froms.html">Threads</a>
+  <a href="store.html">Store</a>
+  <a href="about.html">About</a>
+  <a href="tikcets.html">Support</a>
+  <a href="faq.html">FAQ</a>
+</nav>
+
+<section class="dashboard">
+
+  <!-- User Panel -->
+  <div class="panel" id="user-panel">
+    <h2>Your Profile <span class="toggle-btn">–</span></h2>
+    <div class="panel-content" id="user-content"></div>
+  </div>
+
+  <!-- Products Panel -->
+  <div class="panel" id="products-panel">
+    <h2>Products Status <span class="toggle-btn">–</span></h2>
+    <div class="panel-content" id="products-content"></div>
+    <div style="margin-top:12px;">
+      <button class="signup-btn" id="signup-btn">Sign Up</button>
+      <button class="login-btn" id="login-btn">Login</button>
+    </div>
+  </div>
+
+  <!-- VEL API Panel -->
+  <div class="panel" id="vel-api-panel">
+    <h2>Custom Plugins <span class="toggle-btn">–</span></h2>
+    <div class="panel-content">
+      <div class="progress-bar">
+        <div class="progress-bar-inner" id="vel-progress" style="width:100%;background:linear-gradient(90deg,var(--accent-1),var(--accent-2));"></div>
+      </div>
+      <span class="progress-label">Status: Almost Complete</span>
+    </div>
+  </div>
+
+  <!-- SYNC Panel -->
+  <div class="panel" id="sync-panel">
+    <h2> <span class="toggle-btn">–</span></h2>
+    <div class="panel-content">
+      <div class="progress-bar">
+        <div class="progress-bar-inner" id="sync-progress" style="width:100%;background:linear-gradient(90deg,var(--accent-2),var(--accent-1));"></div>
+      </div>
+      <span class="progress-label">Status: In Progress</span>
+    </div>
+  </div>
+<script>
+// =================== DISABLE RIGHT CLICK ===================
+document.addEventListener('contextmenu', e => e.preventDefault());
+
+// =================== DISABLE F12, CTRL+SHIFT+I/J/C ===================
+document.addEventListener('keydown', function(e) {
+    // F12
+    if(e.key === 'F12') e.preventDefault();
+    // Ctrl+Shift+I, Ctrl+Shift+J, Ctrl+Shift+C
+    if(e.ctrlKey && e.shiftKey && ['I','J','C'].includes(e.key.toUpperCase())) e.preventDefault();
+    // Ctrl+U (View source)
+    if(e.ctrlKey && e.key.toUpperCase() === 'U') e.preventDefault();
+    // Ctrl+Shift+K (Firefox dev console)
+    if(e.ctrlKey && e.shiftKey && e.key.toUpperCase() === 'K') e.preventDefault();
+});
+
+// =================== PREVENT BACK ===================
+history.pushState(null, null, location.href);
+window.onpopstate = function () {
+    history.go(1);
+};
+
+// =================== BLOCK SELECT / COPY ===================
+document.addEventListener('selectstart', e => e.preventDefault());
+document.addEventListener('copy', e => e.preventDefault());
+document.addEventListener('cut', e => e.preventDefault());
+document.addEventListener('dragstart', e => e.preventDefault());
+
+// =================== DETECT DEVTOOLS (optional) ===================
+let devtools = {open:false};
+const threshold = 160;
+setInterval(function() {
+    const widthThreshold = window.outerWidth - window.innerWidth > threshold;
+    const heightThreshold = window.outerHeight - window.innerHeight > threshold;
+    if(widthThreshold || heightThreshold) {
+        devtools.open = true;
+        // Redirect or alert
+        window.location.href = 'about:blank';
+    } else {
+        devtools.open = false;
+    }
+}, 1000);
+</script>
+
+  <!-- Performance Panel -->
+  <div class="panel" id="performance">
+    <h2>Performance <span class="toggle-btn">–</span></h2>
+    <div class="panel-content">
+      <span id="ping">Ping: --ms</span> | <span id="fps">FPS: --</span> | <span id="time">Time: --:--:--</span>
+      <canvas id="fps-chart" class="chart"></canvas>
+    </div>
+  </div>
+
+  <!-- Changelog Panel -->
+  <div class="panel" id="changelog-panel">
+    <h2>Changelog <span class="toggle-btn">–</span></h2>
+    <ul id="changelog-list">
+      <li>• <strong>[10/10/2025]</strong> Integrated glassy signup/login system</li>
+      <li>• <strong>[10/09/2025]</strong> Live background animations added</li>
+      <li>• <strong>[10/08/2025]</strong> Dashboard fully interactive</li>
+    </ul>
+  </div>
+
+</section>
+
+<!-- Pulse Engine Button -->
+<div class="pulse-btn" id="pulse-btn" style="position:fixed;left:50px;bottom:50px;background:rgba(108,62,255,0.25);border:1px solid rgba(108,62,255,0.6);backdrop-filter:blur(12px);border-radius:16px;padding:14px 22px;color:#fff;font-weight:700;cursor:pointer;box-shadow:0 8px 30px rgba(108,62,255,0.35);z-index:99;">⚡ Pulse Engine Powered</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+// ===== COLLAPSE PANELS =====
+document.querySelectorAll('.panel .toggle-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    const panel=btn.closest('.panel');
+    panel.classList.toggle('collapsed');
+    btn.textContent=panel.classList.contains('collapsed') ? '+' : '–';
+  });
+});
+
+// ===== LOCALSTORAGE USERS =====
+function getUsers(){ try{return JSON.parse(localStorage.getItem('pulseUsers')||'{}'); }catch(e){ return {}; } }
+function saveUsers(u){ localStorage.setItem('pulseUsers',JSON.stringify(u)); }
+function getCurrentUser(){ return localStorage.getItem('pulseCurrentUser'); }
+function setCurrentUser(u){ localStorage.setItem('pulseCurrentUser', u); }
+
+// ===== LOAD PRODUCTS =====
+function loadProducts(){
+  const productsDiv = document.getElementById('products-content');
+  productsDiv.innerHTML = '';
+  for(let i=1;i<=5;i++){
+    const p = document.createElement('div'); p.className='product';
+    const dot = document.createElement('span'); dot.className='dot '+(Math.random()>0.3?'green':'red');
+    const name = document.createElement('span'); name.className='product-name'; name.textContent='Product '+i;
+    const price = document.createElement('span'); price.className='product-price'; price.textContent='$'+(Math.floor(Math.random()*50)+10)+'.99';
+    p.append(dot,name,price);
+    p.addEventListener('click',()=>{ dot.classList.toggle('green'); dot.classList.toggle('red'); });
+    productsDiv.appendChild(p);
+  }
+}
+loadProducts();
+
+// ===== PERFORMANCE CHART =====
+let fpsHistory=[], maxPoints=50;
+const fpsCtx=document.getElementById('fps-chart').getContext('2d');
+const fpsChart=new Chart(fpsCtx,{
+  type:'line',
+  data:{labels:Array(maxPoints).fill(''),datasets:[{label:'FPS',data:Array(maxPoints).fill(0),borderColor:'#6c3eff',backgroundColor:'rgba(108,62,255,0.2)',fill:true,tension:0.3}]},
+  options:{responsive:true,animation:false,scales:{y:{min:0,max:120}}}
+});
+let lastFrame=performance.now(), frames=0;
+function updatePerformance(){
+  const now=performance.now(); frames++;
+  if(now-lastFrame>=1000){
+    document.getElementById('fps').innerText='FPS: '+frames;
+    document.getElementById('ping').innerText='Ping: '+Math.floor(Math.random()*50+20)+'ms';
+    const date=new Date(); document.getElementById('time').innerText='Time: '+date.toLocaleTimeString();
+    fpsHistory.push(frames);
+    if(fpsHistory.length>maxPoints) fpsHistory.shift();
+    fpsChart.data.datasets[0].data=fpsHistory.concat(Array(maxPoints-fpsHistory.length).fill(0));
+    fpsChart.update();
+    frames=0; lastFrame=now;
+  }
+  requestAnimationFrame(updatePerformance);
+}
+updatePerformance();
+
+// ===== SIGNUP & LOGIN =====
+document.getElementById('signup-btn').addEventListener('click',()=>{ window.location.href='signup.html'; });
+document.getElementById('login-btn').addEventListener('click',()=>{window.location.href='login.html'; });
+  
+
+// ===== DISPLAY USER PANEL =====
+function displayUserPanel(){
+  const username = getCurrentUser();
+  if(!username) return;
+  const users = getUsers();
+  const u = users[username];
+  const panel = document.getElementById('user-panel');
+  const content = document.getElementById('user-content');
+  content.innerHTML = `<p><strong>Username:</strong> ${u.username}</p>
+                       <p><strong>Email:</strong> ${u.email}</p>
+                       <p><strong>Joined:</strong> ${new Date(u.joined).toLocaleString()}</p>`;
+  panel.style.display='block';
+}
+displayUserPanel();
+
+// ===== VEL & SYNC HOVER PROGRESS =====
+document.getElementById('vel-api-panel').addEventListener('mouseover',()=>{ document.getElementById('vel-progress').style.width='50%'; });
+document.getElementById('vel-api-panel').addEventListener('mouseout',()=>{ document.getElementById('vel-progress').style.width='50%'; });
+document.getElementById('sunc-panel').addEventListener('mouseover',()=>{ document.getElementById('sunc-progress').style.width='100%'; });
+document.getElementById('sunc-panel').addEventListener('mouseout',()=>{ document.getElementById('sunc-progress').style.width='75%'; });
+
+// ===== PULSE ENGINE BUTTON =====
+document.getElementById('pulse-btn').addEventListener('click',()=>{
+  if(window.voiceflow && window.voiceflow.chat){ window.voiceflow.chat.open(); }
+});
+</script>
+
+<!-- ===== VOICEFLOW AI WIDGET ===== -->
+<script>
+(function(d, t) {
+  var v = d.createElement(t), s = d.getElementsByTagName(t)[0];
+  v.onload = function() {
+    window.voiceflow.chat.load({
+      verify: { projectID: '6881ad4575d34e837b91fcf9' },
+      url: 'https://general-runtime.voiceflow.com',
+      versionID: 'production',
+      voice: { url: "https://runtime-api.voiceflow.com" },
+      name: "Pulse Engine",
+      theme: {
+        assistant: { avatar: { src: "ChatGPT Image Oct 9, 2025, 06_50_39 PM.png", shape: "circle" } },
+        primary: "#7b61ff",
+        background: "#141423",
+        text: "#ffffff"
+      }
+    });
+  };
+  v.src = 'https://cdn.voiceflow.com/widget/bundle.mjs';
+  s.parentNode.insertBefore(v, s);
+})(document,'script');
+
+</script>
+
+</body>
+</html>

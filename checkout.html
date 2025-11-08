@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pulse Engine 6.0 — Checkout</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ===== RESET & BASE ===== */
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{
+  height:100%;
+  font-family:"Poppins",sans-serif;
+  background:#0b0b14;
+  color:#fff;
+  overflow-x:hidden;
+}
+:root{
+  --text-light:#c9c6f8;
+  --red:#ff3f3f;
+  --paypal-blue:#0070ba;
+  --stripe-purple:#635bff;
+  --cashapp-green:#00c244;
+}
+
+/* ===== BACKGROUND EFFECTS ===== */
+body::before{
+  content:"";position:fixed;inset:0;
+  background:linear-gradient(90deg,rgba(255,255,255,0.02) 1px,transparent 1px),
+             linear-gradient(rgba(255,255,255,0.02) 1px,transparent 1px);
+  background-size:80px 80px;z-index:0;
+}
+body::after{
+  content:"";position:fixed;inset:0;
+  background:radial-gradient(circle at 30% 40%,rgba(108,62,255,0.12),transparent 60%),
+             radial-gradient(circle at 70% 70%,rgba(158,118,255,0.08),transparent 60%);
+  filter:blur(100px);animation:ambient 10s ease-in-out infinite alternate;z-index:1;
+}
+@keyframes ambient{
+  0%{transform:scale(1) translate(0,0);}
+  100%{transform:scale(1.05) translate(-3%,2%);}
+}
+
+/* ===== CONTAINER ===== */
+.checkout-container{
+  position:relative;z-index:5;
+  max-width:900px;margin:120px auto 80px auto;
+  padding:20px;display:flex;flex-direction:column;gap:30px;
+}
+
+/* ===== PANEL ===== */
+.panel{
+  background:rgba(255,255,255,0.05);
+  border:1px solid rgba(255,255,255,0.15);
+  backdrop-filter:blur(12px);
+  border-radius:16px;
+  padding:20px;
+  box-shadow:0 10px 25px rgba(108,62,255,0.25);
+  transition:all .3s ease;
+}
+.panel h2{margin-bottom:16px;}
+.panel input{
+  width:100%;padding:12px 16px;
+  border-radius:16px;border:1px solid rgba(255,255,255,0.15);
+  background:rgba(255,255,255,0.08);
+  backdrop-filter:blur(12px);
+  color:#fff;margin-bottom:16px;
+}
+.panel input::placeholder{color:var(--text-light);}
+.panel button{
+  padding:12px 16px;border-radius:16px;
+  border:1px solid rgba(255,255,255,0.15);
+  background:rgba(255,255,255,0.08);
+  backdrop-filter:blur(12px);
+  color:#fff;font-weight:600;cursor:pointer;
+  transition:all .3s ease;
+}
+.panel button:hover{
+  background:rgba(108,62,255,0.25);
+  border-color:rgba(108,62,255,0.6);
+  transform:translateY(-2px);
+}
+
+/* ===== CART ITEMS ===== */
+.cart-items{display:flex;flex-direction:column;gap:12px;margin-bottom:16px;}
+.cart-item{display:flex;justify-content:space-between;align-items:center;}
+.cart-item span{font-size:16px;}
+.cart-item button{
+  padding:4px 8px;border-radius:12px;
+  border:1px solid rgba(255,255,255,0.15);
+  background:rgba(255,255,255,0.08);
+  backdrop-filter:blur(12px);
+  color:var(--red);font-weight:600;cursor:pointer;
+  transition:all .3s ease;
+}
+.cart-item button:hover{
+  background:rgba(255,63,63,0.25);
+  border-color:rgba(255,63,63,0.6);
+  transform:translateY(-2px);
+}
+
+/* ===== TOTAL ===== */
+.total{
+  display:flex;justify-content:space-between;
+  font-weight:700;font-size:18px;
+  margin-top:10px;margin-bottom:20px;
+}
+
+/* ===== PAYMENT BUTTONS ===== */
+.payment-options{display:flex;flex-direction:column;gap:16px;}
+.payment-options button{width:100%;font-weight:600;color:#fff;transition:all .3s ease;}
+
+/* --- PayPal (Blue Glass) --- */
+#paypalBtn{
+  background:linear-gradient(135deg,rgba(0,112,186,0.25),rgba(0,112,186,0.1));
+  border:1px solid rgba(0,112,186,0.4);
+  box-shadow:0 8px 20px rgba(0,112,186,0.25);
+  backdrop-filter:blur(10px);
+}
+#paypalBtn:hover{
+  background:linear-gradient(135deg,rgba(0,112,186,0.5),rgba(0,112,186,0.25));
+  transform:translateY(-3px);
+}
+
+/* --- Stripe (Purple Glass) --- */
+#stripeBtn{
+  background:linear-gradient(135deg,rgba(99,91,255,0.25),rgba(99,91,255,0.1));
+  border:1px solid rgba(99,91,255,0.4);
+  box-shadow:0 8px 20px rgba(99,91,255,0.25);
+  backdrop-filter:blur(10px);
+}
+#stripeBtn:hover{
+  background:linear-gradient(135deg,rgba(99,91,255,0.5),rgba(99,91,255,0.25));
+  transform:translateY(-3px);
+}
+
+/* --- Cash App (Green Glass) --- */
+#cashAppBtn{
+  background:linear-gradient(135deg,rgba(0,194,68,0.25),rgba(0,194,68,0.1));
+  border:1px solid rgba(0,194,68,0.4);
+  box-shadow:0 8px 20px rgba(0,194,68,0.25);
+  backdrop-filter:blur(10px);
+}
+#cashAppBtn:hover{
+  background:linear-gradient(135deg,rgba(0,194,68,0.5),rgba(0,194,68,0.25));
+  transform:translateY(-3px);
+}
+
+/* ===== NOTIFICATION ===== */
+#notification{
+  position:fixed;bottom:30px;left:50%;
+  transform:translateX(-50%);
+  background:rgba(255,255,255,0.08);
+  border:1px solid rgba(255,255,255,0.15);
+  backdrop-filter:blur(12px);
+  padding:16px 24px;border-radius:16px;
+  color:#fff;font-weight:600;opacity:0;
+  transition:all .5s ease;z-index:200;
+  box-shadow:0 10px 25px rgba(108,62,255,0.3);
+}
+</style>
+</head>
+<body>
+
+<div class="checkout-container">
+  <!-- CART -->
+  <div class="panel">
+    <h2>Your Cart</h2>
+    <div class="cart-items" id="cartItemsContainer"></div>
+    <div class="total"><span>Total:</span><span id="cartTotal">$0.00</span></div>
+    <input type="text" id="discountCode" placeholder="Enter discount code">
+    <button id="applyDiscountBtn">Apply Discount</button>
+  </div>
+
+  <!-- PAYMENT METHODS -->
+  <div class="panel payment-options">
+    <h2>Select Payment Method</h2>
+    <button id="paypalBtn">Pay with PayPal</button>
+    <button id="stripeBtn">Pay with Stripe</button>
+    <button id="cashAppBtn">Pay with Cash App</button>
+  </div>
+</div>
+<script>
+// =================== DISABLE RIGHT CLICK ===================
+document.addEventListener('contextmenu', e => e.preventDefault());
+
+// =================== DISABLE F12, CTRL+SHIFT+I/J/C ===================
+document.addEventListener('keydown', function(e) {
+    // F12
+    if(e.key === 'F12') e.preventDefault();
+    // Ctrl+Shift+I, Ctrl+Shift+J, Ctrl+Shift+C
+    if(e.ctrlKey && e.shiftKey && ['I','J','C'].includes(e.key.toUpperCase())) e.preventDefault();
+    // Ctrl+U (View source)
+    if(e.ctrlKey && e.key.toUpperCase() === 'U') e.preventDefault();
+    // Ctrl+Shift+K (Firefox dev console)
+    if(e.ctrlKey && e.shiftKey && e.key.toUpperCase() === 'K') e.preventDefault();
+});
+
+// =================== PREVENT BACK ===================
+history.pushState(null, null, location.href);
+window.onpopstate = function () {
+    history.go(1);
+};
+
+// =================== BLOCK SELECT / COPY ===================
+document.addEventListener('selectstart', e => e.preventDefault());
+document.addEventListener('copy', e => e.preventDefault());
+document.addEventListener('cut', e => e.preventDefault());
+document.addEventListener('dragstart', e => e.preventDefault());
+
+// =================== DETECT DEVTOOLS (optional) ===================
+let devtools = {open:false};
+const threshold = 160;
+setInterval(function() {
+    const widthThreshold = window.outerWidth - window.innerWidth > threshold;
+    const heightThreshold = window.outerHeight - window.innerHeight > threshold;
+    if(widthThreshold || heightThreshold) {
+        devtools.open = true;
+        // Redirect or alert
+        window.location.href = 'about:blank';
+    } else {
+        devtools.open = false;
+    }
+}, 1000);
+</script>
+
+<div id="notification">Action performed!</div>
+
+<script>
+/* ===== CART LOGIC ===== */
+let cart = JSON.parse(localStorage.getItem('cartData') || '[]');
+const cartContainer = document.getElementById('cartItemsContainer');
+const cartTotalEl = document.getElementById('cartTotal');
+const notification = document.getElementById('notification');
+let discount = 0;
+
+function updateCartDisplay(){
+  cartContainer.innerHTML = '';
+  let total = 0;
+  cart.forEach((item,index)=>{
+    const row=document.createElement('div');
+    row.className='cart-item';
+    row.innerHTML=`<span>${item.name} x${item.qty} - $${(item.price*item.qty).toFixed(2)}</span>
+                   <button onclick="removeCartItem(${index})">×</button>`;
+    cartContainer.appendChild(row);
+    total+=item.price*item.qty;
+  });
+  total = total * (1-discount);
+  cartTotalEl.textContent='$'+total.toFixed(2);
+  localStorage.setItem('cartData',JSON.stringify(cart));
+}
+function removeCartItem(index){cart.splice(index,1);updateCartDisplay();}
+updateCartDisplay();
+
+document.getElementById('applyDiscountBtn').addEventListener('click',()=>{
+  const code=document.getElementById('discountCode').value.trim();
+  if(code==="Engine6.010"){discount=0.1;showNotification("10% Discount Applied!");}
+  else{discount=0;showNotification("Invalid code!");}
+  updateCartDisplay();
+});
+
+function showNotification(msg){
+  notification.textContent=msg;
+  notification.style.opacity=1;
+  setTimeout(()=>{notification.style.opacity=0;},2000);
+}
+
+/* ===== PAYMENT BUTTONS ===== */
+document.getElementById('paypalBtn').addEventListener('click',()=>{showNotification("PayPal checkout triggered!");});
+document.getElementById('stripeBtn').addEventListener('click',()=>{showNotification("Stripe checkout triggered!");});
+document.getElementById('cashAppBtn').addEventListener('click', () => {
+  showNotification("Cash App checkout triggered!");
+  // Redirect to Cash App
+  window.location.href = "https://cash.app/$johnyukhh";
+});
+
+/* ===== BACKGROUND PARTICLES ===== */
+const canvas=document.createElement('canvas');
+canvas.style.position='fixed';
+canvas.style.top=0;
+canvas.style.left=0;
+canvas.style.width='100%';
+canvas.style.height='100%';
+canvas.style.zIndex='0';
+canvas.style.pointerEvents='none';
+document.body.appendChild(canvas);
+const ctx=canvas.getContext('2d');
+canvas.width=innerWidth;canvas.height=innerHeight;
+window.addEventListener('resize',()=>{canvas.width=innerWidth;canvas.height=innerHeight;});
+
+const DOTS=90;let dots=[];
+class Dot{
+  constructor(){this.reset();}
+  reset(){this.x=Math.random()*canvas.width;this.y=Math.random()*canvas.height;this.vx=(Math.random()-.5)*.25;this.vy=(Math.random()-.5)*.25;this.r=Math.random()*2+.5;}
+  move(){this.x+=this.vx;this.y+=this.vy;if(this.x<0||this.x>canvas.width)this.vx*=-1;if(this.y<0||this.y>canvas.height)this.vy*=-1;}
+  draw(){ctx.beginPath();ctx.arc(this.x,this.y,this.r,0,Math.PI*2);ctx.fillStyle="rgba(108,62,255,0.6)";ctx.fill();}
+}
+for(let i=0;i<DOTS;i++){dots.push(new Dot());}
+function animateDots(){ctx.clearRect(0,0,canvas.width,canvas.height);dots.forEach(d=>{d.move();d.draw();});requestAnimationFrame(animateDots);}
+animateDots();
+</script>
+
+</body>
+</html>

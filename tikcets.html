@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pulse Engine6.0 — Support Panel</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{height:100%;font-family:"Poppins",sans-serif;background:#0b0b14;color:#fff;overflow-x:hidden;}
+:root{
+  --accent-1:#6c3eff;
+  --accent-2:#9e76ff;
+  --glass:rgba(255,255,255,0.05);
+  --glass-hover:rgba(255,255,255,0.12);
+  --border:rgba(255,255,255,0.15);
+  --text-light:#c9c6f8;
+}
+
+/* BACKGROUND */
+#bg{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;}
+body::before,body::after{content:"";position:fixed;inset:0;}
+body::before{background:linear-gradient(90deg,rgba(255,255,255,0.02) 1px,transparent 1px),linear-gradient(rgba(255,255,255,0.02) 1px,transparent 1px);background-size:80px 80px;z-index:0;}
+body::after{background:radial-gradient(circle at 30% 40%,rgba(108,62,255,0.12),transparent 60%),radial-gradient(circle at 70% 70%,rgba(158,118,255,0.08),transparent 60%);filter:blur(100px);animation:ambient 10s ease-in-out infinite alternate;z-index:1;}
+@keyframes ambient{0%{transform:scale(1) translate(0,0);}100%{transform:scale(1.05) translate(-3%,2%);}}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;width:100%;height:80px;background:rgba(25,20,45,0.4);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);display:flex;justify-content:center;align-items:center;gap:24px;z-index:10;box-shadow:0 8px 25px rgba(0,0,0,0.3);}
+nav a{font-weight:600;padding:10px 24px;border-radius:12px;color:var(--text-light);text-decoration:none;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);backdrop-filter:blur(10px);transition:all .3s ease;position:relative;}
+nav a:hover{color:#fff;background:rgba(108,62,255,0.25);border-color:rgba(108,62,255,0.6);box-shadow:0 0 20px rgba(108,62,255,0.35),inset 0 0 5px rgba(255,255,255,0.25);transform:translateY(-2px);}
+nav a::after{content:"";position:absolute;left:50%;bottom:6px;width:0;height:2px;background:linear-gradient(90deg,var(--accent-1),var(--accent-2));border-radius:5px;transition:width .25s ease,left .25s ease;}
+nav a:hover::after{width:60%;left:20%;}
+
+/* PHONE CHAT PANEL */
+.support-container{margin:120px auto 40px;width:360px;max-width:90%;position:relative;z-index:2;display:flex;flex-direction:column;gap:12px;}
+.panel{background:var(--glass);border-radius:30px;padding:16px;backdrop-filter:blur(20px);border:1px solid var(--border);box-shadow:0 8px 20px rgba(108,62,255,0.2);}
+.panel h2{font-size:18px;margin-bottom:12px;color:#fff;text-align:center;}
+
+/* CHAT AREA */
+.chat-area{height:400px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;margin-bottom:8px;padding:8px;}
+.chat-area::-webkit-scrollbar{width:6px;}
+.chat-area::-webkit-scrollbar-thumb{background:rgba(108,62,255,0.4);border-radius:3px;}
+.message{padding:10px 16px;border-radius:20px;max-width:70%;word-wrap:break-word;line-height:1.4;font-size:14px;}
+.message.user{align-self:flex-start;background:linear-gradient(135deg,#6c3eff,#9e76ff);color:#fff;}
+.message.support{align-self:flex-end;background:rgba(108,62,255,0.25);color:#fff;}
+
+/* INPUT BOX */
+.message-box{display:flex;gap:8px;}
+.message-box input{flex:1;padding:12px 16px;border-radius:24px;border:none;background:rgba(255,255,255,0.05);color:#fff;outline:none;transition:all 0.2s;}
+.message-box input:hover{background:rgba(255,255,255,0.12);}
+.message-box button{padding:12px 16px;border-radius:24px;border:none;background:rgba(108,62,255,0.25);color:#fff;cursor:pointer;transition:.2s;}
+.message-box button:hover{background:rgba(108,62,255,0.45);}
+</style>
+</head>
+<body>
+<script>
+// =================== DISABLE RIGHT CLICK ===================
+document.addEventListener('contextmenu', e => e.preventDefault());
+
+// =================== DISABLE F12, CTRL+SHIFT+I/J/C ===================
+document.addEventListener('keydown', function(e) {
+    // F12
+    if(e.key === 'F12') e.preventDefault();
+    // Ctrl+Shift+I, Ctrl+Shift+J, Ctrl+Shift+C
+    if(e.ctrlKey && e.shiftKey && ['I','J','C'].includes(e.key.toUpperCase())) e.preventDefault();
+    // Ctrl+U (View source)
+    if(e.ctrlKey && e.key.toUpperCase() === 'U') e.preventDefault();
+    // Ctrl+Shift+K (Firefox dev console)
+    if(e.ctrlKey && e.shiftKey && e.key.toUpperCase() === 'K') e.preventDefault();
+});
+
+// =================== PREVENT BACK ===================
+history.pushState(null, null, location.href);
+window.onpopstate = function () {
+    history.go(1);
+};
+
+// =================== BLOCK SELECT / COPY ===================
+document.addEventListener('selectstart', e => e.preventDefault());
+document.addEventListener('copy', e => e.preventDefault());
+document.addEventListener('cut', e => e.preventDefault());
+document.addEventListener('dragstart', e => e.preventDefault());
+
+// =================== DETECT DEVTOOLS (optional) ===================
+let devtools = {open:false};
+const threshold = 160;
+setInterval(function() {
+    const widthThreshold = window.outerWidth - window.innerWidth > threshold;
+    const heightThreshold = window.outerHeight - window.innerHeight > threshold;
+    if(widthThreshold || heightThreshold) {
+        devtools.open = true;
+        // Redirect or alert
+        window.location.href = 'about:blank';
+    } else {
+        devtools.open = false;
+    }
+}, 1000);
+</script>
+
+<canvas id="bg"></canvas>
+
+<nav>
+  <a href="Untitled-1.html">Home</a>
+  <a href="new.html">Dashboard</a>
+  <a href="froms.html">Threads</a>
+  <a href="store.html">Store</a>
+  <a href="about.html">About</a>
+  <a href="tikcets.html">Support</a>
+  <a href="faq.html">FAQ</a>
+</nav>
+
+<div class="support-container">
+  <div class="panel">
+    <h2>Support Panel</h2>
+    <div class="chat-area" id="chat-area"></div>
+    <div class="message-box">
+      <input type="text" id="chat-input" placeholder="Reply...">
+      <button id="send-msg">Send</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// BACKGROUND DOTS
+const canvas=document.getElementById("bg"),ctx=canvas.getContext("2d");
+let W=canvas.width=innerWidth,H=canvas.height=innerHeight;
+window.addEventListener("resize",()=>{W=canvas.width=innerWidth;H=canvas.height=innerHeight;});
+const DOTS=90,MAXD=150;const dots=[];
+function rand(n){return Math.random()*n;}
+class Dot{constructor(){this.reset();}reset(){this.x=rand(W);this.y=rand(H);this.vx=(Math.random()-.5)*.25;this.vy=(Math.random()-.5)*.25;this.r=1+Math.random()*1.2;}move(){this.x+=this.vx;this.y+=this.vy;if(this.x<0||this.x>W)this.vx*=-1;if(this.y<0||this.y>H)this.vy*=-1;}draw(){ctx.beginPath();ctx.arc(this.x,this.y,this.r,0,Math.PI*2);ctx.fillStyle='rgba(155,130,255,0.6)';ctx.shadowBlur=12;ctx.shadowColor='rgba(108,62,255,0.35)';ctx.fill();ctx.shadowBlur=0;}}
+for(let i=0;i<DOTS;i++)dots.push(new Dot());
+function frame(){ctx.clearRect(0,0,W,H);dots.forEach(d=>{d.move();d.draw();for(let j=dots.indexOf(d)+1;j<dots.length;j++){const dx=d.x-dots[j].x,dy=d.y-dots[j].y,dist=Math.hypot(dx,dy);if(dist<MAXD){ctx.beginPath();ctx.moveTo(d.x,d.y);ctx.lineTo(dots[j].x,dots[j].y);ctx.strokeStyle=`rgba(108,62,255,${(1-dist/MAXD)*0.25})`;ctx.lineWidth=1;ctx.stroke();}}});requestAnimationFrame(frame);}
+frame();
+
+// CHAT LOGIC
+function getMessages(){return JSON.parse(localStorage.getItem("chatMessages")||"[]");}
+function saveMessages(arr){localStorage.setItem("chatMessages",JSON.stringify(arr));}
+
+const chatArea=document.getElementById("chat-area");
+const input=document.getElementById("chat-input");
+
+function addMessage(msg){
+  const div=document.createElement("div");
+  div.className="message "+msg.from;
+  div.textContent=msg.text;
+  chatArea.appendChild(div);
+  chatArea.scrollTop=chatArea.scrollHeight;
+}
+
+// SEND MESSAGE
+document.getElementById("send-msg").addEventListener("click",()=>sendMessage("support"));
+input.addEventListener("keypress",(e)=>{if(e.key==="Enter")sendMessage("support");});
+
+function sendMessage(from){
+  const text=input.value.trim();
+  if(!text) return;
+  const messages=getMessages();
+  messages.push({from,text});
+  saveMessages(messages);
+  addMessage({from,text});
+  input.value="";
+}
+
+// LIVE UPDATE
+setInterval(()=>{
+  chatArea.innerHTML="";
+  getMessages().forEach(addMessage);
+},500);
+
+</script>
+</body>
+</html>

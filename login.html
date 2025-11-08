@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>vnl+ — Login</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{height:100%;font-family:"Poppins",sans-serif;background:#0b0b14;color:#fff;overflow:hidden;}
+:root{
+  --accent-1:#6c3eff;
+  --accent-2:#9e76ff;
+  --glass:rgba(255,255,255,0.05);
+  --border:rgba(255,255,255,0.12);
+  --text-light:#c9c6f8;
+}
+
+/* ========================== LIVE BACKGROUND ========================== */
+body::before{
+  content:"";position:fixed;inset:0;
+  background:linear-gradient(90deg,rgba(255,255,255,0.02) 1px,transparent 1px),
+             linear-gradient(rgba(255,255,255,0.02) 1px,transparent 1px);
+  background-size:80px 80px; z-index:0;
+}
+body::after{
+  content:"";position:fixed;inset:0;
+  background:radial-gradient(circle at 30% 40%,rgba(108,62,255,0.12),transparent 60%),
+             radial-gradient(circle at 70% 70%,rgba(158,118,255,0.08),transparent 60%);
+  filter:blur(100px); animation:ambient 12s ease-in-out infinite alternate; z-index:1;
+}
+@keyframes ambient{
+  0%{transform:scale(1) translate(0,0);}
+  100%{transform:scale(1.05) translate(-3%,2%);}
+}
+
+/* ========================== LOGIN CONTAINER ========================== */
+.container{
+  position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:400px;
+  background:rgba(255,255,255,0.05);
+  backdrop-filter:blur(20px);
+  border:1px solid var(--border);
+  padding:32px;
+  border-radius:20px;
+  box-shadow:0 12px 40px rgba(108,62,255,0.25);
+  z-index:5;
+  transition:all 0.3s ease;
+}
+.container:hover{
+  box-shadow:0 16px 50px rgba(108,62,255,0.45);
+}
+
+.logo{font-weight:800;margin-bottom:16px;font-size:24px;color:var(--accent-1);}
+h1{font-size:20px;margin-bottom:10px;color:var(--text-light);}
+p.lead{font-size:13px;color:rgba(201,198,248,0.8);margin-bottom:18px;}
+
+.input{
+  width:100%;padding:14px 16px;border-radius:12px;border:1px solid rgba(255,255,255,0.06);
+  background:rgba(255,255,255,0.04);
+  color:#fff;margin-bottom:12px;outline:none;transition:all 0.3s ease;
+}
+.input:hover{background:rgba(255,255,255,0.08);}
+.input:focus{
+  border-color:#6c3eff;
+  background:rgba(108,62,255,0.12);
+  box-shadow:0 0 10px rgba(108,62,255,0.4);
+}
+
+.btn{
+  display:inline-block;padding:12px 18px;font-weight:700;border-radius:14px;border:1px solid rgba(255,255,255,0.15);
+  background:rgba(255,255,255,0.06);
+  color:#fff;cursor:pointer;
+  backdrop-filter:blur(12px);
+  transition:all 0.3s ease;
+}
+.btn:hover{
+  background:rgba(108,62,255,0.25);
+  border-color:rgba(108,62,255,0.6);
+  transform:translateY(-2px);
+  box-shadow:0 8px 25px rgba(108,62,255,0.35);
+}
+
+.link-btn{
+  background:transparent;border:1px solid rgba(255,255,255,0.08);padding:10px 14px;
+  border-radius:12px;color:var(--text-light);cursor:pointer;transition:all 0.3s ease;text-decoration:none;
+}
+.link-btn:hover{
+  background:rgba(108,62,255,0.2);border-color:var(--accent-1);
+}
+
+.error{color:#ff8b8b;margin-bottom:8px;font-size:13px;display:none;}
+.small{font-size:12px;color:var(--text-light);margin-top:10px;}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="logo">Vnl+— Login</div>
+  <h1>Welcome Back</h1>
+  <p class="lead">Enter your username and password to access your dashboard.</p>
+  <div id="error" class="error"></div>
+  <input id="username" class="input" placeholder="Username" autocomplete="username">
+  <input id="password" class="input" placeholder="Password" type="password" autocomplete="current-password">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;">
+    <button id="login-btn" class="btn">Login</button>
+    <a href="sign up.html" class="link-btn">Sign Up</a>
+  </div>
+  <div class="small">Front-end demo — data stored in browser.</div>
+</div>
+<script>
+// =================== DISABLE RIGHT CLICK ===================
+document.addEventListener('contextmenu', e => e.preventDefault());
+
+// =================== DISABLE F12, CTRL+SHIFT+I/J/C ===================
+document.addEventListener('keydown', function(e) {
+    // F12
+    if(e.key === 'F12') e.preventDefault();
+    // Ctrl+Shift+I, Ctrl+Shift+J, Ctrl+Shift+C
+    if(e.ctrlKey && e.shiftKey && ['I','J','C'].includes(e.key.toUpperCase())) e.preventDefault();
+    // Ctrl+U (View source)
+    if(e.ctrlKey && e.key.toUpperCase() === 'U') e.preventDefault();
+    // Ctrl+Shift+K (Firefox dev console)
+    if(e.ctrlKey && e.shiftKey && e.key.toUpperCase() === 'K') e.preventDefault();
+});
+
+// =================== PREVENT BACK ===================
+history.pushState(null, null, location.href);
+window.onpopstate = function () {
+    history.go(1);
+};
+
+// =================== BLOCK SELECT / COPY ===================
+document.addEventListener('selectstart', e => e.preventDefault());
+document.addEventListener('copy', e => e.preventDefault());
+document.addEventListener('cut', e => e.preventDefault());
+document.addEventListener('dragstart', e => e.preventDefault());
+
+// =================== DETECT DEVTOOLS (optional) ===================
+let devtools = {open:false};
+const threshold = 160;
+setInterval(function() {
+    const widthThreshold = window.outerWidth - window.innerWidth > threshold;
+    const heightThreshold = window.outerHeight - window.innerHeight > threshold;
+    if(widthThreshold || heightThreshold) {
+        devtools.open = true;
+        // Redirect or alert
+        window.location.href = 'about:blank';
+    } else {
+        devtools.open = false;
+    }
+}, 1000);
+</script>
+
+<script>
+// ===== LOCALSTORAGE USERS =====
+function getUsers(){ try{return JSON.parse(localStorage.getItem('pulseUsers')||'{}'); }catch(e){ return {}; } }
+function setCurrentUser(u){ localStorage.setItem('pulseCurrentUser', u); }
+
+// ===== LOGIN LOGIC =====
+document.getElementById('login-btn').addEventListener('click',()=>{
+  const username = document.getElementById('username').value.trim();
+  const password = document.getElementById('password').value;
+  const err = document.getElementById('error'); 
+  err.style.display='none'; err.innerText='';
+
+  if(!username || !password){
+    err.innerText = 'Username and password are required.';
+    err.style.display='block';
+    return;
+  }
+
+  const users = getUsers();
+  if(users[username]){
+    if(users[username].password === password){
+      setCurrentUser(username);
+      alert('Welcome back, '+username+'!');
+      window.location.href='new.html';
+    } else {
+      err.innerText = 'Incorrect password.';
+      err.style.display='block';
+    }
+  } else {
+    err.innerText = 'User not found. Please sign up first.';
+    err.style.display='block';
+  }
+});
+
+// Submit on Enter
+['username','password'].forEach(id=>{
+  document.getElementById(id).addEventListener('keydown',e=>{
+    if(e.key==='Enter'){ document.getElementById('login-btn').click(); }
+  });
+});
+</script>
+
+</body>
+</html>
